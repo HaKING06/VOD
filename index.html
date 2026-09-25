@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kick VOD Hızlandırıcı | HaKING</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <style>
+        /* GENEL AYARLAR VE PREMIUM TEMA */
+        :root {
+            --bg-color: #080808;
+            --surface-color: #121212;
+            --primary-color: #00e701;
+            --primary-hover: #00c401;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --warning-color: #ff4747;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(0, 231, 1, 0.06), transparent 35%),
+                radial-gradient(circle at 90% 70%, rgba(0, 231, 1, 0.04), transparent 45%);
+            background-attachment: fixed;
+        }
+
+        /* NAVİGASYON (MENÜ) */
+        nav {
+            background: rgba(8, 8, 8, 0.8);
+            backdrop-filter: blur(20px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 60px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .nav-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            box-shadow: 0 0 12px rgba(0, 231, 1, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .logo-container:hover .nav-icon {
+            transform: rotate(10deg) scale(1.1);
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--text-main);
+            letter-spacing: 0.5px;
+        }
+
+        .logo span {
+            color: var(--primary-color);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+            padding: 5px 0;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background-color: var(--primary-color);
+            transition: 0.3s ease;
+            box-shadow: 0 0 8px var(--primary-color);
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--text-main);
+        }
+
+        .nav-links a.active::after,
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* İÇERİK ALANLARI */
+        .section {
+            display: none;
+            min-height: 100vh;
+            padding: 140px 50px 50px 50px;
+            max-width: 1100px;
+            margin: 0 auto;
+            animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ANA SAYFA TASARIMI */
+        .hero {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .badge-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .premium-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 231, 1, 0.05);
+            border: 1px solid rgba(0, 231, 1, 0.2);
+            padding: 6px 18px 6px 6px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            color: #d1d1d1;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .premium-badge:hover {
+            background: rgba(0, 231, 1, 0.08);
+            border-color: rgba(0, 231, 1, 0.4);
+        }
+
+        .badge-version {
+            background: var(--primary-color);
+            color: #000;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            margin-bottom: 25px;
+            line-height: 1.15;
+            font-weight: 900;
+            letter-spacing: -1.5px;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(90deg, #00e701, #99ff33);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 40px rgba(0, 231, 1, 0.15);
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            margin-bottom: 45px;
+            max-width: 680px;
+            margin-inline: auto;
+            font-weight: 400;
+            line-height: 1.7;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: var(--primary-color);
+            color: #000;
+            padding: 16px 45px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 25px rgba(0, 231, 1, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .download-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: 0.5s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            background: var(--primary-hover);
+            box-shadow: 0 15px 35px rgba(0, 231, 1, 0.35);
+        }
+
+        .download-btn:hover::before {
+            left: 100%;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 90px;
+        }
+
+        .feature-card {
+            background: var(--surface-color);
+            padding: 35px 30px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary-color);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            background: #161616;
+            border-color: rgba(0, 231, 1, 0.1);
+        }
+
+        .feature-card:hover::after {
+            transform: scaleX(1);
+        }
+
+        .feature-card h3 {
+            color: var(--text-main);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .feature-card h3 span {
+            font-size: 1.5rem;
+            background: rgba(0, 231, 1, 0.1);
+            padding: 8px;
+            border-radius: 10px;
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        /* KURULUM & GÜVENLİK TASARIMI */
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+        }
+
+        .section-title span {
+            color: var(--primary-color);
+        }
+
+        .install-grid {
+            display: grid;
+            gap: 16px;
+            margin-top: 40px;
+        }
+
+        .step-card {
+            background: var(--surface-color);
+            padding: 22px 25px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            transition: transform 0.3s ease, border-color 0.3s;
+        }
+
+        .step-card:hover {
+            transform: translateX(8px);
+            border-color: rgba(0, 231, 1, 0.2);
+        }
+
+        .step-number {
+            background: rgba(0, 231, 1, 0.08);
+            color: var(--primary-color);
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.4rem;
+            border-radius: 12px;
+            flex-shrink: 0;
+            border: 1px solid rgba(0, 231, 1, 0.15);
+        }
+
+        .code-snippet {
+            background: #050505;
+            color: var(--primary-color);
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.95rem;
+            border: 1px solid #222;
+        }
+
+        /* Uyarı Kutusu */
+        .warning-box {
+            background: rgba(255, 71, 71, 0.1);
+            border-left: 4px solid var(--warning-color);
+            padding: 20px 25px;
+            margin-top: 25px;
+            border-radius: 0 12px 12px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .warning-box-icon {
+            font-size: 1.5rem;
+        }
+
+        .warning-box-content p {
+            color: #f5f5f5;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .warning-box-content strong {
+            color: var(--warning-color);
+        }
+
+        .security-content {
+            background: var(--surface-color);
+            padding: 45px;
+            border-radius: 16px;
+            margin-top: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .security-content ul {
+            list-style: none;
+            margin-top: 25px;
+        }
+
+        .security-content li {
+            margin-bottom: 22px;
+            padding-left: 45px;
+            position: relative;
+            font-size: 1.1rem;
+            color: #d1d1d1;
+            line-height: 1.6;
+        }
+
+        .security-content li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: #000;
+            background: var(--primary-color);
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 40px;
+            margin-top: 80px;
+            color: #555;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            font-size: 0.95rem;
+        }
+
+        footer span {
+            color: var(--text-main);
+            font-weight: bold;
+        }
+
+        footer .brand {
+            color: var(--primary-color);
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            nav {
+                padding: 15px 25px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-links {
+                gap: 20px;
+            }
+
+            .section {
+                padding: 180px 20px 40px 20px;
+            }
+
+            .step-card {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .step-card:hover {
+                transform: translateY(-5px);
+            }
+
+            .warning-box {
+                flex-direction: column;
+                text-align: center;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- MENÜ -->
+    <nav>
+        <div class="logo-container" onclick="switchTab('home')">
+            <img src="icon.png" alt="KickVOD Icon" class="nav-icon">
+            <div class="logo">Kick<span>VOD</span></div>
+        </div>
+        <div class="nav-links">
+            <a onclick="switchTab('home')" id="link-home" class="active">Ana Sayfa</a>
+            <a onclick="switchTab('install')" id="link-install">Kurulum</a>
+            <a onclick="switchTab('security')" id="link-security">Gizlilik</a>
+        </div>
+    </nav>
+
+    <!-- 1. ANA SAYFA -->
+    <div id="home" class="section active">
+        <div class="hero">
+            <div class="badge-container">
+                <div class="premium-badge">
+                    <span class="badge-version">v1.0</span>
+                    <span>Açık Kaynak & Tamamen Ücretsiz</span>
+                </div>
+            </div>
+
+            <h1>Yayın Tekrarları İçin <br><span>Gelişmiş Hızlandırıcı</span></h1>
+
+            <p>Kick yayın tekrarlarını (VOD) dilediğiniz hızda izleyin. Native arayüzü ve akıllı bellek yönetimiyle
+                kaldığınız saniyeyi asla kaybetmeyin, kontrolü tamamen elinize alın.</p>
+
+            <a href="VOD.zip" download="VOD.zip" class="download-btn" id="dl-btn">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Eklentiyi İndir
+            </a>
+            <div style="margin-top: 18px; font-size: 0.95rem; color: #777; font-weight: 500;">Brave, Edge ve Chrome ile
+                tam uyumlu</div>
+        </div>
+
+        <div class="features">
+            <div class="feature-card">
+                <h3><span>⚡</span> Oynatma Hızı Kontrolü</h3>
+                <p>Sayfaya entegre edilen menü veya klavye kısayolları ile yayın tekrarlarını 0.5x ile 2.0x arasında
+                    akıcı bir şekilde yönetin.</p>
+            </div>
+            <div class="feature-card">
+                <h3><span>⏪</span> Geçmiş Yayınlara Dönüş</h3>
+                <p>Yarım bıraktığınız tüm yayınlar eklenti menüsünde özel bir listede toplanır. Tek bir tıklamayla
+                    haftalar önceki bir yayına tam olarak kaldığınız saniyeden geri dönebilirsiniz.</p>
+            </div>
+            <div class="feature-card">
+                <h3><span>🧠</span> Akıllı Otomasyon</h3>
+                <p>Oynatıcıyı her kapattığınızda sistem saniyeyi otomatik kaydeder. Yayın sonuna geldiğinizde ise
+                    cihazınızda kalıntı bırakmamak için veriyi temizler.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. KURULUM SAYFASI -->
+    <div id="install" class="section">
+        <h2 class="section-title">Nasıl <span>Kurulur?</span></h2>
+        <p style="color: var(--text-muted); font-size: 1.15rem; margin-bottom: 30px;">Uzantıyı tarayıcınıza eklemek için
+            aşağıdaki 5 basit adımı uygulamanız yeterlidir.</p>
+
+        <div class="install-grid">
+            <div class="step-card">
+                <div class="step-number">1</div>
+                <div style="font-size: 1.05rem;">İndirdiğiniz <strong>VOD.zip</strong> dosyasına sağ tıklayın ve
+                    bilgisayarınızda güvenli bir yere (örneğin Belgelerim) çıkartın.</div>
+            </div>
+            <div class="step-card">
+                <div class="step-number">2</div>
+                <div style="font-size: 1.05rem;">Tarayıcınızın adres çubuğuna <span
+                        class="code-snippet">chrome://extensions/</span> yazın ve Enter'a basın.</div>
+            </div>
+            <div class="step-card">
+                <div class="step-number">3</div>
+                <div style="font-size: 1.05rem;">Açılan sayfanın sağ üst köşesinde bulunan <strong>Geliştirici
+                        modu</strong> anahtarını açık konuma getirin.</div>
+            </div>
+            <div class="step-card">
+                <div class="step-number">4</div>
+                <div style="font-size: 1.05rem;">Sol üstteki <strong>Paketlenmemiş öğe yükle</strong> butonuna tıklayın
+                    ve çıkarttığınız klasörü seçin.</div>
+            </div>
+            <div class="step-card">
+                <div class="step-number">5</div>
+                <div style="font-size: 1.05rem; line-height: 1.7;">
+                    İşlem tamam, eklenti arka planda çalışmaya başladı! Dilerseniz tarayıcınızın eklentiler menüsünden
+                    (yapboz simgesi)
+                    <img src="icon.png"
+                        style="width: 20px; border-radius: 4px; vertical-align: middle; margin: 0 5px; box-shadow: 0 0 8px rgba(0,231,1,0.4);">
+                    <strong>KickVOD</strong> ikonunu sabitleyerek geçmiş yayınlara daha hızlı erişebilirsiniz
+                    <strong>(Opsiyonel)</strong>.
+                </div>
+            </div>
+        </div>
+
+        <div class="warning-box">
+            <div class="warning-box-icon">⚠️</div>
+            <div class="warning-box-content">
+                <p><strong>Önemli Uyarı:</strong> Kurulum işlemini tamamladıktan sonra, çıkartmış olduğunuz VOD
+                    klasörünü <strong>kesinlikle silmeyin veya yerini değiştirmeyin</strong>. Klasör silinir veya
+                    taşınırsa, tarayıcı eklenti dosyalarını bulamayacağı için eklentiniz bozulacaktır.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. GÜVENLİK SAYFASI -->
+    <div id="security" class="section">
+        <h2 class="section-title">Gizlilik ve <span>Performans</span></h2>
+        <div class="security-content">
+            <p style="font-size: 1.15rem; color: #ccc; margin-bottom: 25px;">Sadece ihtiyacınız olduğunda çalışan, veri
+                güvenliğinizi merkeze alan temiz bir altyapı.</p>
+            <ul>
+                <li><strong>Yerel Veri Depolama:</strong> Kayıtlı izleme süreleriniz cihazınızda (local storage) şifreli
+                    olarak tutulur. Asla uzak bir sunucuya veya üçüncü tarafa gönderilmez.</li>
+                <li><strong>Otomatik Temizlik (Garbage Collector):</strong> Bir videonun sonuna ulaştığınızda izleme
+                    verisi otomatik olarak silinir, tarayıcınız gereksiz verilerle şişirilmez.</li>
+                <li><strong>Şeffaf Kaynak Kodu:</strong> Klasörü çıkardığınızda eklentinin tüm kodlarını dilediğiniz
+                    gibi inceleyebilirsiniz. Gizli takip algoritmaları barındırmaz.</li>
+                <li><strong>Canlı Yayınları Etkilemez:</strong> Uzantı yalnızca <i>/video/</i> uzantılı yayın
+                    tekrarlarında aktif olur. Canlı yayınları izlerken arka planda pasif kalarak sisteminizi yormaz.
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <footer>
+        <span class="brand">HaKING</span> Tarafından Geliştirilmiştir &copy; 2026
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(link => link.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+
+            const activeLink = document.getElementById('link-' + tabId);
+            if (activeLink) activeLink.classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.getElementById('dl-btn').addEventListener('click', () => {
+            setTimeout(() => {
+                switchTab('install');
+            }, 1200);
+        });
+    </script>
+</body>
+
+</html>
