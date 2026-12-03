@@ -10,31 +10,37 @@
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/chrome-install.js" defer></script>
 </head>
-<body>
-  <header class="top wrap"><a class="brand" href="/"><img src="/icon.png" width="32" height="32" alt=""> VOD Studio</a><nav aria-label="Ana menü"><a href="/indir.html">Tarayıcılar</a><a href="/chrome-kurulum.html">Chrome kurulumu</a></nav></header>
-  <main class="wrap">
+<body class="home">
+  <header class="top wrap"><a class="brand" href="/"><img src="/icon.png" width="32" height="32" alt=""> VOD Studio</a><nav aria-label="Ana menü"><a href="#hiz-deneyimi">Hızı dene</a><a href="/indir.html">Tarayıcılar</a><a href="/chrome-kurulum.html">Chrome kurulumu</a></nav></header>
+  <main class="wrap" id="main">
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow">KICK YAYIN TEKRARLARI İÇİN</p>
-        <h1>Yayın bitti.<br><em>Tempo sende.</em></h1>
+        <h1>Tekrarı aç.<br><em>Ritmi sen seç.</em></h1>
         <p class="intro">Hızı 1,05× gibi ince bir adımla ayarla, boşluğu basılı tutup 2× ile geç ve sonra kaldığın saniyeden devam et.</p>
         <div class="actions">
-          <a class="button" href="/chrome-kurulum.html" data-chrome-download="/downloads/vod-studio-chrome-2.0.1.zip">Chrome için indir <span aria-hidden="true">↓</span></a>
+          <a class="button" href="/chrome-kurulum.html" data-chrome-download="/downloads/vod-studio-chrome-2.0.2.zip">Chrome için indir <span aria-hidden="true">↓</span></a>
           <a class="quiet" href="/indir.html">Diğer tarayıcılar <span aria-hidden="true">↗</span></a>
         </div>
         <p class="caption">Masaüstü Chrome · ZIP paketi · Adım adım kurulum</p>
       </div>
-      <div class="preview">
+      <div class="preview" id="hiz-deneyimi">
         <div class="preview-bar"><span>VOD Studio</span><span>Hız önizlemesi</span></div>
-        <div class="screen"><output id="demo-rate" for="demo">1,05×</output></div>
+        <div class="screen">
+          <div class="dial" aria-hidden="true"><div class="dial-ticks"></div><div class="dial-needle"></div></div>
+          <div class="speed-readout"><span id="demo-mode">Oynatma hızı</span><output id="demo-rate" for="demo">1,05×</output></div>
+        </div>
         <div class="controls">
           <label for="demo">Oynatma hızı</label>
           <input id="demo" type="range" min=".25" max="4" step=".01" value="1.05">
-          <div class="presets"><button data-rate="1">1×</button><button data-rate="1.05">1,05×</button><button data-rate="1.25">1,25×</button><button data-rate="2">2×</button></div>
+          <div class="preview-actions">
+            <div class="presets" role="group" aria-label="Hız ön ayarları"><button data-rate="1">1×</button><button data-rate="1.05" aria-pressed="true">1,05×</button><button data-rate="1.35">1,35×</button><button data-rate="2">2×</button></div>
+            <button type="button" id="demo-boost" aria-pressed="false">Basılı tut · 2×</button>
+          </div>
         </div>
       </div>
     </section>
-    <section class="features" aria-labelledby="features-title">
+    <section class="features" data-reveal aria-labelledby="features-title">
       <h2 id="features-title">Tekrar izlerken elinin altında.</h2>
       <div class="grid">
         <article><strong class="feature-mark">0,01×</strong><h3>Hassas hız kontrolü</h3><p>Kaydırıcıyla 0,25×–4× arasında istediğin hızı seç.</p></article>
@@ -43,6 +49,6 @@
       </div>
     </section>
     <script src="/assets/demo.js" defer></script></main>
-  <footer class="wrap"><span>VOD Studio · 2.0.1</span><nav aria-label="Proje bağlantıları"><a href="/hakkinda.html">Hakkında</a><a href="/gizlilik.html">Gizlilik</a><a href="/cerezler.html">Çerezler</a><a href="https://github.com/HaKING06/VOD">GitHub ↗</a></nav></footer>
+  <footer class="wrap"><span>VOD Studio · 2.0.2</span><nav aria-label="Proje bağlantıları"><a href="/hakkinda.html">Hakkında</a><a href="/gizlilik.html">Gizlilik</a><a href="/cerezler.html">Çerezler</a><a href="https://github.com/HaKING06/VOD">GitHub ↗</a></nav></footer>
 </body>
 </html>

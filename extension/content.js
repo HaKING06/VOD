@@ -60,13 +60,13 @@
         host.dataset.vodStudio = "";
         const shadow = host.attachShadow({ mode: "open" });
         shadow.innerHTML = [
-            '<style>:host{font:600 14px system-ui;color:#eef3ff;color-scheme:dark}*{box-sizing:border-box}',
-            'button{font:inherit;cursor:pointer;color:inherit;background:#18233a;border:1px solid #425675;border-radius:10px;min-height:36px;padding:4px 11px}',
-            'button:hover{background:#273a56}button:focus-visible,input:focus-visible{outline:2px solid #adff68;outline-offset:2px}',
-            'details{width:min(250px,100%)}summary{cursor:pointer;list-style:none;background:#111a2c;color:#c5ff97;border:1px solid #425675;border-radius:30px;padding:9px 14px;min-height:38px;width:max-content;margin-left:auto}',
-            '.panel{margin-top:7px;background:#101828;border:1px solid #425675;padding:12px;border-radius:14px;box-shadow:0 12px 32px #0008}',
-            'label{display:flex;justify-content:space-between}input{width:100%;margin:8px 0;accent-color:#adff68}',
-            '.presets{display:flex;gap:5px;flex-wrap:wrap}.status{margin:8px 0 0;color:#c5ff97}output{color:#c5ff97}</style>',
+            '<style>:host{font:600 14px system-ui;color:#f4f8f3;color-scheme:dark}*{box-sizing:border-box}',
+            'button{font:inherit;cursor:pointer;color:inherit;background:#171b17;border:1px solid #3d4d3b;border-radius:10px;min-height:36px;padding:4px 11px}',
+            'button:hover{background:#24321f}button:focus-visible,input:focus-visible{outline:2px solid #53fc18;outline-offset:2px}',
+            'details{width:min(250px,100%)}summary{cursor:pointer;list-style:none;background:#0f130f;color:#53fc18;border:1px solid #3d4d3b;border-radius:30px;padding:9px 14px;min-height:38px;width:max-content;margin-left:auto}',
+            '.panel{margin-top:7px;background:#0c0f0c;border:1px solid #3d4d3b;padding:12px;border-radius:14px;box-shadow:0 12px 32px #0008}',
+            'label{display:flex;justify-content:space-between}input{width:100%;margin:8px 0;accent-color:#53fc18}',
+            '.presets{display:flex;gap:5px;flex-wrap:wrap}.status{margin:8px 0 0;color:#53fc18}output{color:#53fc18}</style>',
             '<details><summary aria-label="VOD Studio oynatma hızı">1.00×</summary><div class="panel">',
             '<label for="rate">Oynatma hızı <output>1.00×</output></label><input id="rate" type="range" min=".25" max="4" step=".01" value="1">',
             '<div class="presets"></div><p class="status" role="status" hidden></p></div></details><p class="status" role="status" hidden>Geçici hız · 2×</p>'

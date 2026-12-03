@@ -1,5 +1,9 @@
 # Sürüm notları
 
+## 2.0.2 · 2026-12-03
+
+- Siyah ve Kick yeşiliyle site ve eklenti arayüzü yenilendi. Hareketli hız göstergesi ve basılı 2× önizlemesi eklendi.
+
 ## 2.0.1 · 2026-12-03
 
 - Site tasarımı yenilendi. Chrome indirmesi kurulum kılavuzuna yönlendiriyor.
