@@ -1,5 +1,9 @@
 # Sürüm notları
 
+## 2.0.1 · 2026-12-03
+
+- Site tasarımı yenilendi. Chrome indirmesi kurulum kılavuzuna yönlendiriyor.
+
 ## 2.0.0 · 2026-12-03
 
 - Oynatma kontrolleri gerçek yayın tekrarı URL biçimleriyle sınırlandırıldı.

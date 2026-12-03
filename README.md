@@ -6,6 +6,8 @@ VOD Studio, Kick yayın tekrarları için bağımsız bir WebExtension’dır. O
 
 ## Kurulum
 
+[Chrome kurulum kılavuzu](https://vod.haking.tr/chrome-kurulum.html)
+
 - Chrome, Edge, Brave, Opera ve Vivaldi için ilgili ZIP’i çıkarın, tarayıcının eklenti sayfasında geliştirici modunu açın ve paketlenmemiş klasörü yükleyin.
 - Firefox için ZIP’i `about:debugging#/runtime/this-firefox` üzerinden geçici eklenti olarak yükleyin. Kalıcı kurulum imzalı bir paket gerektirir.
 - Safari için ZIP, macOS’ta desteklenen sürümlerde geçici test veya [Apple paketleyicisi](https://developer.apple.com/documentation/safariservices/packaging-a-web-extension-for-safari) için kaynaktır. Kalıcı dağıtım Safari uygulama paketi gerektirir.

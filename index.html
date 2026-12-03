@@ -1,6 +1,48 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kick yayın tekrarlarını kendi hızında izle | VOD Studio</title><meta name="description" content="Kick yayın tekrarları için 0,01 adımlı hız kontrolü, basılı boşlukla 2× ve yerel izleme geçmişi.">
-<link rel="canonical" href="https://vod.haking.tr/"><link rel="icon" href="/icon.png"><link rel="stylesheet" href="/assets/site.css"></head>
-<body><header class="top wrap"><a class="brand" href="/"><img src="/icon.png" alt="" width="32" height="32"> VOD Studio</a><nav aria-label="Ana menü"><a href="/indir.html">İndir</a><a href="/hakkinda.html">Hakkında</a><a href="/gizlilik.html">Gizlilik</a><a href="/cerezler.html">Çerezler</a></nav></header><main class="wrap"><section class="hero"><div><p class="eyebrow">KICK YAYIN TEKRARLARI İÇİN</p><h1>Kendi hızında <em>izle.</em></h1><p class="intro">Hızı 1,05× gibi ince bir adımla ayarla, boşluğu basılı tutup 2× ile geç veya kaldığın saniyeden devam et.</p><div class="actions"><a class="button" href="/indir.html">Tarayıcın için indir <span aria-hidden="true">↓</span></a><a class="quiet" href="#ozellikler">Özellikleri incele</a></div></div><div class="preview"><div class="screen"><span>Hız ayarını dene</span><output id="demo-rate" for="demo">1,05×</output></div><label for="demo">Oynatma hızı</label><input id="demo" type="range" min=".25" max="4" step=".01" value="1.05"><div class="presets"><button data-rate="1">1×</button><button data-rate="1.05">1,05×</button><button data-rate="1.25">1,25×</button><button data-rate="2">2×</button></div></div></section>
-<section id="ozellikler" class="features"><h2>Yayın tekrarı izlemek için</h2><div class="grid"><article><h3>Hassas oynatma hızı</h3><p>0,25× ile 4× arasında 0,01’lik adımlarla ayarla. Ayar sonraki tekrarda da geçerli.</p></article><article><h3>Basılı tut, 2× izle</h3><p><kbd>Boşluk</kbd> basılıyken 2×, bıraktığında seçtiğin hız. Kısa basış oynatır veya duraklatır.</p></article><article><h3>Kaldığın yerden devam et</h3><p>Yayın adı ve izleme süresi tarayıcında kalır. Geçmişte ara, kaydı aç veya sil.</p></article></div></section><script src="/assets/demo.js" defer></script></main><footer class="wrap"><span>HaKING · VOD Studio 2.0.0</span><a href="https://github.com/HaKING06/VOD">GitHub ↗</a></footer></body></html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Kick tekrarlarını kendi hızında izle | VOD Studio</title>
+  <meta name="description" content="Kick yayın tekrarları için hassas hız, geçici 2× ve izleme geçmişi.">
+  <link rel="canonical" href="https://vod.haking.tr/">
+  <link rel="icon" href="/icon.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/chrome-install.js" defer></script>
+</head>
+<body>
+  <header class="top wrap"><a class="brand" href="/"><img src="/icon.png" width="32" height="32" alt=""> VOD Studio</a><nav aria-label="Ana menü"><a href="/indir.html">Tarayıcılar</a><a href="/chrome-kurulum.html">Chrome kurulumu</a></nav></header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">KICK YAYIN TEKRARLARI İÇİN</p>
+        <h1>Yayın bitti.<br><em>Tempo sende.</em></h1>
+        <p class="intro">Hızı 1,05× gibi ince bir adımla ayarla, boşluğu basılı tutup 2× ile geç ve sonra kaldığın saniyeden devam et.</p>
+        <div class="actions">
+          <a class="button" href="/chrome-kurulum.html" data-chrome-download="/downloads/vod-studio-chrome-2.0.1.zip">Chrome için indir <span aria-hidden="true">↓</span></a>
+          <a class="quiet" href="/indir.html">Diğer tarayıcılar <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="caption">Masaüstü Chrome · ZIP paketi · Adım adım kurulum</p>
+      </div>
+      <div class="preview">
+        <div class="preview-bar"><span>VOD Studio</span><span>Hız önizlemesi</span></div>
+        <div class="screen"><output id="demo-rate" for="demo">1,05×</output></div>
+        <div class="controls">
+          <label for="demo">Oynatma hızı</label>
+          <input id="demo" type="range" min=".25" max="4" step=".01" value="1.05">
+          <div class="presets"><button data-rate="1">1×</button><button data-rate="1.05">1,05×</button><button data-rate="1.25">1,25×</button><button data-rate="2">2×</button></div>
+        </div>
+      </div>
+    </section>
+    <section class="features" aria-labelledby="features-title">
+      <h2 id="features-title">Tekrar izlerken elinin altında.</h2>
+      <div class="grid">
+        <article><strong class="feature-mark">0,01×</strong><h3>Hassas hız kontrolü</h3><p>Kaydırıcıyla 0,25×–4× arasında istediğin hızı seç.</p></article>
+        <article><strong class="feature-mark">2×</strong><h3>Basılı tut, hızlan</h3><p><kbd>Boşluk</kbd> tuşunu bırakınca video ayarladığın hıza döner.</p></article>
+        <article><strong class="feature-mark">↻</strong><h3>Kaldığın yerden devam et</h3><p>Yayınları yerel geçmişinde bul ve kaldığın saniyeyi geri yükle.</p></article>
+      </div>
+    </section>
+    <script src="/assets/demo.js" defer></script></main>
+  <footer class="wrap"><span>VOD Studio · 2.0.1</span><nav aria-label="Proje bağlantıları"><a href="/hakkinda.html">Hakkında</a><a href="/gizlilik.html">Gizlilik</a><a href="/cerezler.html">Çerezler</a><a href="https://github.com/HaKING06/VOD">GitHub ↗</a></nav></footer>
+</body>
+</html>

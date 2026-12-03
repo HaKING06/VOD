@@ -1,9 +1,9 @@
 {
   "name": "vod-studio",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "scripts": {
-    "check": "node --check extension/shared.js && node --check extension/content.js && node --check extension/popup.js && node --check assets/demo.js",
+    "check": "node --check extension/shared.js && node --check extension/content.js && node --check extension/popup.js && node --check assets/demo.js && node --check assets/chrome-install.js",
     "package": "pwsh -NoProfile -File scripts/package.ps1"
   }
 }
