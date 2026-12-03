@@ -31,6 +31,11 @@
         const selected = speedOverride ?? speedValue(settings.speed);
         const rate = space?.boosted ? 2 : selected;
         if (session.video.playbackRate !== rate) session.video.playbackRate = rate;
+        updateSpeedMenu(session);
+    }
+
+    function updateSpeedMenu(session) {
+        const selected = speedOverride ?? speedValue(settings.speed);
         session.ui.output.textContent = speedLabel(selected);
         session.ui.slider.value = selected;
         for (const { rate: presetRate, preset } of session.ui.presets) {
@@ -39,8 +44,9 @@
     }
 
     function selectSpeed(speed) {
-        if (!active || !current(active)) return;
+        if (!active || vodPath(location.pathname) !== active.path) return;
         speedOverride = speedValue(speed);
+        updateSpeedMenu(active);
         apply(active);
     }
 
@@ -139,46 +145,39 @@
         return Object.assign(ui, { openMenu, placePanel, presets });
     }
 
-    function mountControls(session) {
+    const controlSelector = 'button,[role="button"]';
+    const speedControl = /playback[\s_-]*speed|oynatma h[ıi]z[ıi]/i;
+
+    function isSpeedControl(control) {
+        return control instanceof Element && control.matches(controlSelector) && speedControl.test([
+            control.getAttribute("aria-label"), control.getAttribute("title"), control.getAttribute("data-testid"),
+            control.getAttribute("data-tooltip-content"), control.querySelector("svg")?.getAttribute("data-icon")
+        ].join(" "));
+    }
+
+    function controlVisible(control) {
+        return control?.isConnected && control.getClientRects().length > 0 &&
+            (control.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true) &&
+            getComputedStyle(control).pointerEvents !== "none" &&
+            (!document.fullscreenElement || document.fullscreenElement.contains(control));
+    }
+
+    function mountControls(session, target) {
         const { video, ui: { host, openMenu } } = session;
         const player = video.closest("#injected-channel-player") || video.parentElement;
         if (!player) return;
-        const controls = [...player.querySelectorAll("button,[role=button]")];
-        const label = control => [
-            control.getAttribute("aria-label"), control.title, control.getAttribute("data-testid"),
-            control.getAttribute("data-tooltip-content"), control.querySelector("svg")?.getAttribute("data-icon")
-        ].join(" ");
-        const anchor = controls.find(control => /playback[\s_-]*speed|oynatma h[ıi]z[ıi]/i.test(label(control)));
+        const anchor = target || [session.ui.anchor, ...player.querySelectorAll(controlSelector)]
+            .find(control => isSpeedControl(control) && player.contains(control) && controlVisible(control));
         if (session.ui.anchor !== anchor) {
             openMenu(false);
             session.ui.anchor = anchor;
         }
-        let item = anchor;
-        while (item && item.parentElement !== player &&
-            !/flex|grid/.test(getComputedStyle(item.parentElement).display)) {
-            item = item.parentElement;
-        }
-        if (!item || item.parentElement === player) {
-            openMenu(false);
+        if (!anchor) {
             host.remove();
             return;
         }
-        if (host.previousElementSibling !== item) {
-            openMenu(false);
-            item.after(host);
-        }
-        const rect = anchor.getBoundingClientRect();
-        let visible = rect.width > 0 && rect.height > 0 &&
-            (anchor.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true) &&
-            getComputedStyle(anchor).pointerEvents !== "none";
-        for (let parent = item.parentElement; visible && parent && parent !== player; parent = parent.parentElement) {
-            if (getComputedStyle(parent).overflowY === "visible") continue;
-            const bounds = parent.getBoundingClientRect();
-            visible = rect.top < bounds.bottom && rect.bottom > bounds.top && bounds.height > 0;
-        }
-        if (document.fullscreenElement && !document.fullscreenElement.contains(host)) visible = false;
-        if (!visible) openMenu(false);
-        host.hidden = !visible || !current(session);
+        if (host.previousElementSibling !== anchor) anchor.after(host);
+        host.hidden = false;
     }
     function detach() {
         if (!active) return;
@@ -215,12 +214,9 @@
         };
         session.ui.host.hidden = true;
         const restore = () => {
-            if (!current(session)) {
-                session.ui.openMenu(false);
-                session.ui.host.hidden = true;
-                return;
-            }
+            if (active !== session || vodPath(location.pathname) !== session.path) return;
             mountControls(session);
+            if (!current(session)) return;
             apply(session);
             if (!session.read || session.ready) return;
             session.ready = true;
@@ -305,15 +301,22 @@
         if (active) save(active, true);
     });
     function nativeSpeedAction(event) {
-        if (!active || !current(active) || active.ui.host.hidden) return false;
-        return Boolean(active.ui.anchor && event.composedPath().includes(active.ui.anchor));
+        const path = vodPath(location.pathname);
+        if (!path) return false;
+        const control = event.composedPath().find(isSpeedControl);
+        if (!control) return false;
+        if (!active || active.path !== path) refresh();
+        const player = active?.video.closest("#injected-channel-player") || active?.video.parentElement;
+        if (active?.path !== path || !player?.contains(control)) return false;
+        mountControls(active, control);
+        updateSpeedMenu(active);
+        return active.ui.anchor === control && active.ui.host.isConnected;
     }
 
     document.addEventListener("pointerdown", event => {
-        if (!active) return;
         if (event.button === 0 && nativeSpeedAction(event)) {
             event.stopImmediatePropagation();
-        } else if (!event.composedPath().includes(active.ui.host)) {
+        } else if (active && !event.composedPath().includes(active.ui.host)) {
             active.ui.openMenu(false);
         }
     }, true);

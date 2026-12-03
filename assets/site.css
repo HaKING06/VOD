@@ -91,3 +91,12 @@ body.home{background:radial-gradient(ellipse 76% 430px at 74% 155px,#10280b 0%,t
 }
 .dial-ticks{mask-image:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px))}
 .dial-ticks::before{inset:0;background:repeating-conic-gradient(transparent 0deg 1.3deg,#0d150d 1.3deg 4deg)}
+.watch-help{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:start;margin-top:42px;padding:clamp(16px,4vw,34px);background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.watch-help h2{font-size:clamp(1.45rem,3vw,2.15rem);line-height:1.12;letter-spacing:-.045em;margin-bottom:12px}
+.watch-help p,.watch-help li{color:var(--muted);overflow-wrap:anywhere}
+.watch-questions details+details{border-top:1px solid var(--line)}
+.watch-questions summary{font-weight:680;min-height:44px;padding:10px 0;cursor:pointer}
+.watch-questions summary::marker{color:var(--accent)}
+.watch-questions p{margin-bottom:12px}
+.update-help{scroll-margin-top:16px}.update-help ol{margin:0;padding-left:1.5em}.update-help li+li{margin-top:9px}
+@media(max-width:620px){.watch-help{grid-template-columns:1fr}}

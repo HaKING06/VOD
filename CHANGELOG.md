@@ -1,5 +1,10 @@
 # Sürüm notları
 
+## 2.0.6 · 2026-12-03
+
+- Hız menüsü tıklanan KICK düğmesine bağlanır. Geçiş sırasında kontrol çubuğunun boyutu menünün açılmasını engellemez.
+- Siteye kullanım soruları ve mevcut Chrome kurulumunu güncelleme adımları eklendi.
+
 ## 2.0.5 · 2026-12-03
 
 - Kick’in kendi hız düğmesi yayın tekrarlarında hazır hızlar ve 0,01 adımlı özel hız menüsünü açar.
