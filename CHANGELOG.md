@@ -1,5 +1,9 @@
 # Sürüm notları
 
+## 2.0.5 · 2026-12-03
+
+- Kick’in kendi hız düğmesi yayın tekrarlarında hazır hızlar ve 0,01 adımlı özel hız menüsünü açar.
+
 ## 2.0.4 · 2026-12-03
 
 - Hız kontrolü Kick araç çubuğuyla birlikte gizlenir.
