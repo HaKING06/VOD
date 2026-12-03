@@ -3,6 +3,8 @@
     let active;
     let space;
     let loaded = false;
+    let speedPath;
+    let speedOverride;
 
     storage.get(defaults).then(values => {
         settings = values;
@@ -26,21 +28,22 @@
 
     function apply(session) {
         if (!current(session)) return;
-        const rate = space?.boosted ? 2 : speedValue(settings.speed);
+        const selected = speedOverride ?? speedValue(settings.speed);
+        const rate = space?.boosted ? 2 : selected;
         if (session.video.playbackRate !== rate) session.video.playbackRate = rate;
         session.button.textContent = speedLabel(rate);
-        session.output.textContent = speedLabel(speedValue(settings.speed));
-        session.slider.value = speedValue(settings.speed);
+        session.output.textContent = speedLabel(selected);
+        session.slider.value = selected;
         session.host.toggleAttribute("data-boosted", Boolean(space?.boosted));
         for (const { rate: presetRate, preset } of session.presets) {
-            preset.setAttribute("aria-pressed", String(presetRate === speedValue(settings.speed)));
+            preset.setAttribute("aria-pressed", String(presetRate === selected));
         }
     }
 
     function selectSpeed(speed) {
-        settings.speed = speedValue(speed);
-        if (active) apply(active);
-        storage.set({ speed: settings.speed }).catch(console.warn);
+        if (!active || !current(active)) return;
+        speedOverride = speedValue(speed);
+        apply(active);
     }
 
     function save(session, force = false) {
@@ -63,11 +66,10 @@
         const shadow = host.attachShadow({ mode: "open" });
         shadow.innerHTML = [
             '<style>:host{display:inline-flex;position:relative;flex:none;align-items:center;justify-content:center;box-sizing:border-box;font:600 14px/1.4 system-ui;color:#f5f6f7;color-scheme:dark}:host([hidden]),[hidden]{display:none!important}*{box-sizing:border-box}',
-            ':host([data-fallback]){position:absolute;right:12px;bottom:8px;z-index:20}:host([data-open]){z-index:30}',
+            ':host([data-open]){z-index:30}',
             'button{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;border-radius:6px;min-height:40px}',
             'button:hover,button[aria-expanded=true],button[aria-pressed=true]{background:#ffffff20}button:focus-visible,input:focus-visible{outline:2px solid #53fc18;outline-offset:-2px}',
             '.trigger{min-width:48px;padding:0 7px;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}',
-            ':host([data-fallback]) .trigger{background:#0b0e10e8}:host([data-fallback]) .trigger:hover{background:#25282c}',
             '.panel:popover-open{position:fixed;inset:auto;margin:0;color:inherit;overflow:auto}.panel{position:absolute;right:0;bottom:calc(100% + 8px);width:min(252px,calc(100vw - 24px));background:#0b0e10f5;border:1px solid #303337;border-radius:9px;box-shadow:0 8px 28px #0009;padding:11px}',
             'label{display:flex;justify-content:space-between;gap:8px}input{display:block;width:100%;height:30px;margin:4px 0;accent-color:#53fc18}',
             'output{font-variant-numeric:tabular-nums}.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.presets button{min-height:34px;padding:0 2px;font-size:12px}',
@@ -113,17 +115,13 @@
             button.setAttribute("aria-expanded", String(open));
         };
         button.onclick = () => openMenu(panel.hidden);
-        slider.oninput = () => {
-            settings.speed = speedValue(slider.value);
-            if (active) apply(active);
-        };
-        slider.onchange = () => selectSpeed(slider.value);
+        slider.oninput = () => selectSpeed(slider.value);
         host.addEventListener("click", event => event.stopPropagation());
         return { host, button, panel, openMenu, placePanel, slider, output, status, presets };
     }
 
     function mountControls(session) {
-        const { video, host } = session;
+        const { video, host, openMenu } = session;
         const player = video.closest("#injected-channel-player") || video.parentElement;
         if (!player) return;
         const controls = [...player.querySelectorAll("button,[role=button]")];
@@ -138,23 +136,35 @@
             !/flex|grid/.test(getComputedStyle(item.parentElement).display)) {
             item = item.parentElement;
         }
-        const inline = item && item.parentElement !== player;
-        if (inline) {
-            if (host.previousElementSibling !== item) item.after(host);
-            host.removeAttribute("data-fallback");
-        } else {
-            const wrapper = video.parentElement;
-            if (host.parentElement !== wrapper) wrapper.append(host);
-            host.dataset.fallback = "";
+        if (!item || item.parentElement === player) {
+            openMenu(false);
+            host.remove();
+            return;
         }
+        if (host.previousElementSibling !== item) {
+            openMenu(false);
+            item.after(host);
+        }
+        const rect = anchor.getBoundingClientRect();
+        let visible = rect.width > 0 && rect.height > 0 &&
+            (anchor.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true) &&
+            getComputedStyle(anchor).pointerEvents !== "none";
+        for (let parent = item.parentElement; visible && parent && parent !== player; parent = parent.parentElement) {
+            if (getComputedStyle(parent).overflowY === "visible") continue;
+            const bounds = parent.getBoundingClientRect();
+            visible = rect.top < bounds.bottom && rect.bottom > bounds.top && bounds.height > 0;
+        }
+        if (document.fullscreenElement && !document.fullscreenElement.contains(host)) visible = false;
+        if (!visible) openMenu(false);
+        host.hidden = !visible || !current(session);
     }
     function detach() {
         if (!active) return;
         release(false);
-        const { video, host, wrapper, previousPosition, events, initialRate } = active;
+        const { video, host, events, initialRate } = active;
+        active.openMenu(false);
         events.abort();
         host.remove();
-        if (previousPosition !== null && wrapper.style.position === "relative") wrapper.style.position = previousPosition;
         if (video.isConnected && video.playbackRate !== initialRate) video.playbackRate = initialRate;
         active = undefined;
     }
@@ -162,6 +172,10 @@
     function refresh() {
         if (!loaded) return;
         const path = vodPath(location.pathname);
+        if (path !== speedPath) {
+            speedPath = path;
+            speedOverride = undefined;
+        }
         const videos = path ? [...document.querySelectorAll("video")] : [];
         const video = videos.filter(item => item.getBoundingClientRect().width > 0)
             .sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0];
@@ -171,24 +185,20 @@
             return;
         }
         detach();
-        const wrapper = video?.parentElement;
-        if (!wrapper || !path) return;
-        const previousPosition = getComputedStyle(wrapper).position === "static" ? wrapper.style.position : null;
-        if (previousPosition !== null) wrapper.style.position = "relative";
+        if (!video || !path) return;
         const events = new AbortController();
         const session = active = {
-            ...playerUI(), path, video, wrapper, events, previousPosition,
+            ...playerUI(), path, video, events,
             key: prefix + path, last: 0, initialRate: video.playbackRate, ready: false, read: false
         };
         session.host.hidden = true;
-        mountControls(session);
         const restore = () => {
             if (!current(session)) {
                 session.openMenu(false);
                 session.host.hidden = true;
                 return;
             }
-            session.host.hidden = false;
+            mountControls(session);
             apply(session);
             if (!session.read || session.ready) return;
             session.ready = true;
@@ -253,7 +263,7 @@
         if (delta || event.key === settings.shortcut2x || event.key === "\\") {
             event.preventDefault();
             event.stopImmediatePropagation();
-            selectSpeed(delta ? Number(settings.speed) + delta : event.key === "\\" ? 1 : 2);
+            selectSpeed(delta ? (speedOverride ?? speedValue(settings.speed)) + delta : event.key === "\\" ? 1 : 2);
         }
     }, true);
     document.addEventListener("keyup", event => {
@@ -281,6 +291,7 @@
             active.button.focus();
         }
     });
+    document.addEventListener("fullscreenchange", refresh);
     window.addEventListener("popstate", refresh);
     setInterval(refresh, 350);
 })();

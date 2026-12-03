@@ -1,5 +1,10 @@
 # Sürüm notları
 
+## 2.0.4 · 2026-12-03
+
+- Hız kontrolü Kick araç çubuğuyla birlikte gizlenir.
+- Oynatıcıdan yapılan hız seçimi yalnızca açık yayın tekrarına uygulanır.
+
 ## 2.0.3 · 2026-12-03
 
 - Özel hız kontrolü oynatıcının alt sırasına taşındı. Açılır panel genişletildi. Sitede izleme geçmişi ve geçici 2× öne çıkarıldı.

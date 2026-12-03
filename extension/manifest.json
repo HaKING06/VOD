@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VOD Studio for Kick",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "Kick yayın tekrarları için hassas hız kontrolü ve izleme geçmişi.",
   "permissions": [
     "storage"

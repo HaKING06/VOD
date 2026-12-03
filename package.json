@@ -1,6 +1,6 @@
 {
   "name": "vod-studio",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "private": true,
   "scripts": {
     "check": "node --check extension/shared.js && node --check extension/content.js && node --check extension/popup.js && node --check assets/demo.js && node --check assets/chrome-install.js",
