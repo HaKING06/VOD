@@ -1,0 +1,13 @@
+# Sürüm notları
+
+## 2.0.0 · 2026-12-03
+
+- Oynatma kontrolleri gerçek yayın tekrarı URL biçimleriyle sınırlandırıldı.
+- 0,01 adımlı hız kaydırıcısı ve basılı Boşluk ile geçici 2× eklendi.
+- Eski geçmiş kayıtları okunabilir. Yeni kayıtlar yayın adı, konum ve ilerleme bilgisi içerir.
+- Eklenti menüsünden sürüm kontrolü, arama ve geçmiş kaydı silme eklendi.
+- Tarayıcı paketleri, kurulum sayfası, gizlilik, çerezler, hakkında ve sitemap yayıma hazırlandı.
+
+## 1.0
+
+- Kick VOD hız ön ayarları ve yerel izleme konumu kaydı.

@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VOD Studio</title><link rel="stylesheet" href="popup.css">
+<header><img src="icon.png" width="36" height="36" alt=""><div><strong>VOD Studio</strong><small id="version"></small></div><a href="https://vod.haking.tr/" target="_blank" rel="noopener">Web sitesi ↗</a></header>
+<main>
+<a id="update" href="https://vod.haking.tr/indir.html" target="_blank" rel="noopener" hidden></a>
+<section><h1>İzlemeye devam et</h1><label for="search">Geçmişte ara</label><input id="search" type="search" placeholder="Yayın adı veya kanal"><ul id="history"></ul></section>
+<details><summary>Oynatma ayarları</summary><label for="speed">Varsayılan hız <output id="rate"></output></label><input id="speed" type="range" min=".25" max="4" step=".01"><label><input id="resume" type="checkbox"> İlerlemeyi kaydet ve geri yükle</label><label><input id="boost" type="checkbox"> Boşluk tuşunu basılı tutunca 2×</label><form><label>Hızı düşür <input id="shortcutDown" maxlength="1" required></label><label>Hızı artır <input id="shortcutUp" maxlength="1" required></label><label>2× hız <input id="shortcut2x" maxlength="1" required></label><button>Kısayolları kaydet</button></form></details>
+<p id="status" role="status"></p>
+</main><script src="shared.js"></script><script src="popup.js"></script></html>
