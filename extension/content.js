@@ -31,7 +31,10 @@
         session.button.textContent = speedLabel(rate);
         session.output.textContent = speedLabel(speedValue(settings.speed));
         session.slider.value = speedValue(settings.speed);
-        session.badge.hidden = !space?.boosted;
+        session.host.toggleAttribute("data-boosted", Boolean(space?.boosted));
+        for (const { rate: presetRate, preset } of session.presets) {
+            preset.setAttribute("aria-pressed", String(presetRate === speedValue(settings.speed)));
+        }
     }
 
     function selectSpeed(speed) {
@@ -54,44 +57,97 @@
         update.catch(console.warn);
     }
 
-    function playerUI(wrapper) {
+    function playerUI() {
         const host = document.createElement("div");
-        host.style.cssText = "position:absolute;top:12px;right:12px;z-index:100;max-width:calc(100% - 24px)";
         host.dataset.vodStudio = "";
         const shadow = host.attachShadow({ mode: "open" });
         shadow.innerHTML = [
-            '<style>:host{font:600 14px system-ui;color:#f4f8f3;color-scheme:dark}*{box-sizing:border-box}',
-            'button{font:inherit;cursor:pointer;color:inherit;background:#171b17;border:1px solid #3d4d3b;border-radius:10px;min-height:36px;padding:4px 11px}',
-            'button:hover{background:#24321f}button:focus-visible,input:focus-visible{outline:2px solid #53fc18;outline-offset:2px}',
-            'details{width:min(250px,100%)}summary{cursor:pointer;list-style:none;background:#0f130f;color:#53fc18;border:1px solid #3d4d3b;border-radius:30px;padding:9px 14px;min-height:38px;width:max-content;margin-left:auto}',
-            '.panel{margin-top:7px;background:#0c0f0c;border:1px solid #3d4d3b;padding:12px;border-radius:14px;box-shadow:0 12px 32px #0008}',
-            'label{display:flex;justify-content:space-between}input{width:100%;margin:8px 0;accent-color:#53fc18}',
-            '.presets{display:flex;gap:5px;flex-wrap:wrap}.status{margin:8px 0 0;color:#53fc18}output{color:#53fc18}</style>',
-            '<details><summary aria-label="VOD Studio oynatma hızı">1.00×</summary><div class="panel">',
-            '<label for="rate">Oynatma hızı <output>1.00×</output></label><input id="rate" type="range" min=".25" max="4" step=".01" value="1">',
-            '<div class="presets"></div><p class="status" role="status" hidden></p></div></details><p class="status" role="status" hidden>Geçici hız · 2×</p>'
+            '<style>:host{display:inline-flex;position:relative;flex:none;align-items:center;justify-content:center;box-sizing:border-box;font:600 14px/1.4 system-ui;color:#f5f6f7;color-scheme:dark}:host([hidden]),[hidden]{display:none!important}*{box-sizing:border-box}',
+            ':host([data-fallback]){position:absolute;right:12px;bottom:8px;z-index:20}:host([data-open]){z-index:30}',
+            'button{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;border-radius:6px;min-height:40px}',
+            'button:hover,button[aria-expanded=true],button[aria-pressed=true]{background:#ffffff20}button:focus-visible,input:focus-visible{outline:2px solid #53fc18;outline-offset:-2px}',
+            '.trigger{min-width:48px;padding:0 7px;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}',
+            ':host([data-fallback]) .trigger{background:#0b0e10e8}:host([data-fallback]) .trigger:hover{background:#25282c}',
+            '.panel:popover-open{position:fixed;inset:auto;margin:0;color:inherit;overflow:auto}.panel{position:absolute;right:0;bottom:calc(100% + 8px);width:min(252px,calc(100vw - 24px));background:#0b0e10f5;border:1px solid #303337;border-radius:9px;box-shadow:0 8px 28px #0009;padding:11px}',
+            'label{display:flex;justify-content:space-between;gap:8px}input{display:block;width:100%;height:30px;margin:4px 0;accent-color:#53fc18}',
+            'output{font-variant-numeric:tabular-nums}.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.presets button{min-height:34px;padding:0 2px;font-size:12px}',
+            '.status{position:absolute;bottom:calc(100% + 8px);right:0;white-space:nowrap;margin:0;padding:6px 9px;border-radius:6px;background:#0b0e10f5;font-size:12px;pointer-events:none}',
+            ':host([data-open]) .status{display:none}:host([data-boosted]) .trigger{color:#53fc18}</style>',
+            '<button class="trigger" type="button" title="Özel oynatma hızı" aria-label="VOD Studio özel oynatma hızı" aria-expanded="false" aria-controls="speed-panel">1.00×</button>',
+            '<div class="panel" id="speed-panel" hidden>',
+            '<label for="rate">Özel oynatma hızı <output for="rate">1.00×</output></label><input id="rate" type="range" min=".25" max="4" step=".01" value="1">',
+            '<div class="presets"></div></div><p class="status" role="status" hidden></p>'
         ].join("");
         const slider = shadow.querySelector("input");
-        const button = shadow.querySelector("summary");
-        const menu = shadow.querySelector("details");
+        const button = shadow.querySelector(".trigger");
+        const panel = shadow.querySelector(".panel");
         const output = shadow.querySelector("output");
-        const [status, badge] = shadow.querySelectorAll(".status");
-        for (const rate of [1, 1.05, 1.25, 1.5, 2]) {
+        const status = shadow.querySelector(".status");
+        const presets = [1, 1.05, 1.25, 2].map(rate => {
             const preset = document.createElement("button");
+            preset.type = "button";
             preset.textContent = speedLabel(rate);
             preset.onclick = () => selectSpeed(rate);
             shadow.querySelector(".presets").append(preset);
-        }
+            return { rate, preset };
+        });
+        const topLayer = typeof panel.showPopover === "function";
+        if (topLayer) panel.popover = "manual";
+        const placePanel = () => {
+            if (panel.hidden || !topLayer) return;
+            const rect = button.getBoundingClientRect();
+            const width = Math.min(252, document.documentElement.clientWidth - 24);
+            panel.style.left = `${Math.max(12, Math.min(rect.right - width, innerWidth - width - 12))}px`;
+            panel.style.bottom = `${innerHeight - rect.top + 8}px`;
+            panel.style.maxHeight = `${Math.max(70, rect.top - 16)}px`;
+        };
+        const openMenu = open => {
+            if (open === !panel.hidden) return;
+            if (!open && topLayer) panel.hidePopover();
+            panel.hidden = !open;
+            if (open && topLayer) {
+                placePanel();
+                panel.showPopover();
+            }
+            host.toggleAttribute("data-open", open);
+            button.setAttribute("aria-expanded", String(open));
+        };
+        button.onclick = () => openMenu(panel.hidden);
         slider.oninput = () => {
             settings.speed = speedValue(slider.value);
             if (active) apply(active);
         };
         slider.onchange = () => selectSpeed(slider.value);
         host.addEventListener("click", event => event.stopPropagation());
-        wrapper.append(host);
-        return { host, button, menu, slider, output, status, badge };
+        return { host, button, panel, openMenu, placePanel, slider, output, status, presets };
     }
 
+    function mountControls(session) {
+        const { video, host } = session;
+        const player = video.closest("#injected-channel-player") || video.parentElement;
+        if (!player) return;
+        const controls = [...player.querySelectorAll("button,[role=button]")];
+        const label = control => [
+            control.getAttribute("aria-label"), control.title, control.getAttribute("data-testid"),
+            control.getAttribute("data-tooltip-content")
+        ].join(" ");
+        const anchor = controls.find(control => /playback.speed|oynatma h[ıi]z[ıi]/i.test(label(control))) ||
+            controls.find(control => /full.?screen|tam ekran/i.test(label(control)));
+        let item = anchor;
+        while (item && item.parentElement !== player &&
+            !/flex|grid/.test(getComputedStyle(item.parentElement).display)) {
+            item = item.parentElement;
+        }
+        const inline = item && item.parentElement !== player;
+        if (inline) {
+            if (host.previousElementSibling !== item) item.after(host);
+            host.removeAttribute("data-fallback");
+        } else {
+            const wrapper = video.parentElement;
+            if (host.parentElement !== wrapper) wrapper.append(host);
+            host.dataset.fallback = "";
+        }
+    }
     function detach() {
         if (!active) return;
         release(false);
@@ -109,7 +165,11 @@
         const videos = path ? [...document.querySelectorAll("video")] : [];
         const video = videos.filter(item => item.getBoundingClientRect().width > 0)
             .sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0];
-        if (active?.path === path && active?.video === video && active?.host.isConnected) return;
+        if (active?.path === path && active?.video === video && active) {
+            mountControls(active);
+            active.placePanel();
+            return;
+        }
         detach();
         const wrapper = video?.parentElement;
         if (!wrapper || !path) return;
@@ -117,12 +177,14 @@
         if (previousPosition !== null) wrapper.style.position = "relative";
         const events = new AbortController();
         const session = active = {
-            ...playerUI(wrapper), path, video, wrapper, events, previousPosition,
+            ...playerUI(), path, video, wrapper, events, previousPosition,
             key: prefix + path, last: 0, initialRate: video.playbackRate, ready: false, read: false
         };
         session.host.hidden = true;
+        mountControls(session);
         const restore = () => {
             if (!current(session)) {
+                session.openMenu(false);
                 session.host.hidden = true;
                 return;
             }
@@ -136,13 +198,14 @@
                 session.last = saved;
                 session.status.textContent = "Devam edildi · " + timestamp(saved);
                 session.status.hidden = false;
+                setTimeout(() => { session.status.hidden = true; }, 4200);
             }
         };
         const options = { signal: events.signal };
         for (const event of ["loadedmetadata", "durationchange"]) video.addEventListener(event, restore, options);
         video.addEventListener("timeupdate", () => save(session), options);
         for (const event of ["pause", "seeked", "ended"]) video.addEventListener(event, () => save(session, true), options);
-        video.addEventListener("emptied", () => { session.host.hidden = true; release(false); }, options);
+        video.addEventListener("emptied", () => { session.openMenu(false); session.host.hidden = true; release(false); }, options);
         storage.get([session.key, session.key + "/"]).then(items => {
             session.saved = items[session.key] ?? items[session.key + "/"];
         }).catch(console.warn).finally(() => {
@@ -210,11 +273,11 @@
         if (active) save(active, true);
     });
     document.addEventListener("pointerdown", event => {
-        if (active && !event.composedPath().includes(active.host)) active.menu.open = false;
+        if (active && !event.composedPath().includes(active.host)) active.openMenu(false);
     });
     document.addEventListener("keydown", event => {
-        if (event.key === "Escape" && active?.menu.open) {
-            active.menu.open = false;
+        if (event.key === "Escape" && active && !active.panel.hidden) {
+            active.openMenu(false);
             active.button.focus();
         }
     });

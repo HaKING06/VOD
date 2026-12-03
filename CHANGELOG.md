@@ -1,5 +1,9 @@
 # Sürüm notları
 
+## 2.0.3 · 2026-12-03
+
+- Özel hız kontrolü oynatıcının alt sırasına taşındı. Açılır panel genişletildi. Sitede izleme geçmişi ve geçici 2× öne çıkarıldı.
+
 ## 2.0.2 · 2026-12-03
 
 - Siyah ve Kick yeşiliyle site ve eklenti arayüzü yenilendi. Hareketli hız göstergesi ve basılı 2× önizlemesi eklendi.

@@ -40,7 +40,7 @@ async function render() {
     }
     if (!list.children.length) {
         const empty = document.createElement("li");
-        empty.textContent = query ? "Eşleşen kayıt yok." : "Henüz kayıtlı yayın tekrarı yok.";
+        empty.textContent = query ? "Eşleşen kayıt yok." : "Bir yayın tekrarı izlediğinde kaldığın yer burada görünür.";
         list.append(empty);
     }
 }
